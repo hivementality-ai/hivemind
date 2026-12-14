@@ -48,6 +48,7 @@ module Tools
       # Write script via docker exec to avoid cross-container permission issues
       script_content = <<~BASH
         #!/bin/bash
+        export SHELL=/bin/bash
         #{gh_setup}cd /workspace
         #{command}
       BASH

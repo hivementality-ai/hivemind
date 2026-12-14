@@ -39,6 +39,8 @@ ENV PATH="/home/agent/.local/bin:/home/agent/node_modules/.bin:${PATH}"
 ENV PIP_USER=1
 ENV GEM_HOME="/home/agent/.gems"
 ENV NPM_CONFIG_PREFIX="/home/agent/.npm-global"
+# docker exec sets no SHELL; Claude Code fails with "No suitable shell found" without it
+ENV SHELL=/bin/bash
 
 # Install Claude Code CLI
 RUN npm install -g @anthropic-ai/claude-code
