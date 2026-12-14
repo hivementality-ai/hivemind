@@ -31,6 +31,9 @@ class CodingAgentJob < ApplicationJob
 
     # Build script that logs output and writes exit code
     script = +"#!/bin/bash\n"
+    # docker exec sets no SHELL, and Claude Code refuses to run without one
+    # ("No suitable shell found").
+    script << "export SHELL=/bin/bash\n"
     env_vars.each { |k, v| script << "export #{k}='#{v}'\n" }
     script << "cd /workspace\n"
     script << "#{command} > #{@log_path} 2>&1\n"

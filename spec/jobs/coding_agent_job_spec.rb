@@ -42,6 +42,11 @@ RSpec.describe CodingAgentJob, type: :job do
         described_class.perform_now(task.id)
         expect(File).to have_received(:write).at_least(:once)
       end
+
+      it "exports SHELL so Claude Code can find a shell under docker exec" do
+        described_class.perform_now(task.id)
+        expect(File).to have_received(:write).with(anything, a_string_including("export SHELL=/bin/bash\n"))
+      end
     end
 
     context "build_cli_command" do
