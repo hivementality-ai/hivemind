@@ -5,7 +5,9 @@ RUN addgroup -S proxy && adduser -S proxy -G proxy
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm install -g @anthropic-ai/claude-code
+# No global Claude Code: the agent SDK runs the cli.js it bundles. The global
+# native install also crashed the arm64 build under QEMU (illegal instruction).
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY . .
 RUN chown -R proxy:proxy /app

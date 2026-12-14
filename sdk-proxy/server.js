@@ -8,6 +8,7 @@ import { credentialKey } from "./circuit-breaker.js";
 import { createGuard } from "./guard.js";
 import { createPartialStreamTracker } from "./partial-stream.js";
 import { createWarmPool, configKey, systemForTurn, withTurnContext } from "./warm-pool.js";
+import { DISALLOWED_BUILTIN_TOOLS } from "./builtin-tools.js";
 
 const app = express();
 app.use(express.json({ limit: "10mb" }));
@@ -207,6 +208,7 @@ async function runOAuth(res, token, params, stderrCapture) {
   if (systemText) options.systemPrompt = systemText;
   if (model) options.model = model;
   options.env = { CLAUDE_CODE_OAUTH_TOKEN: token };
+  options.disallowedTools = [...DISALLOWED_BUILTIN_TOOLS];
   // A warm process outlives this request, so its callbacks reach the current
   // turn through this sink rather than closing over this request directly.
   const sink = { stderrCapture, toolEvent: null };
@@ -265,10 +267,6 @@ async function runOAuth(res, token, params, stderrCapture) {
       options.mcpServers = mcpServers;
       options.permissionMode = "bypassPermissions";
       options.allowDangerouslySkipPermissions = true;
-      // Disable Claude Code's built-in Skill tool to avoid collision with
-      // Hivemind's load_skill MCP tool (both load skill instructions, but
-      // the built-in one doesn't know about Hivemind skills)
-      options.disallowedTools = ["Skill"];
       console.log("[oauth] MCP server built successfully");
     } catch (err) {
       console.error("[oauth] MCP server build failed:", err);
