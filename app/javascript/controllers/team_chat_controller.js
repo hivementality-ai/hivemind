@@ -716,7 +716,10 @@ export default class extends Controller {
     // Render agent-sent file attachment (from file_send or image_generate tools)
     const color = this.agentColors[agentId] || "gray"
     const initial = agentName ? agentName[0].toUpperCase() : "?"
-    const isImage = attachment.is_image || attachment.content_type?.startsWith('image/')
+    // Only types every browser can draw render inline; the server decides
+    // (ChatAttachment::SUPPORTED_IMAGE_TYPES). Anything else, TIFF included,
+    // gets a download pill instead of a broken <img>.
+    const isImage = attachment.is_image === true
     
     let contentHtml = ""
     if (isImage) {
